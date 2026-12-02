@@ -58,6 +58,14 @@ jobs:
         run: |
           yarn install
 
+      - name: Update backstage
+        env:
+          # Yarn defaults to immutable installs when CI is set, which fails
+          # because create-app needs to write the lockfile (YN0028).
+          YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
+        run: |
+          yarn backstage-cli versions:bump
+
       - name: Verify available plugin types
         run: |
           node -e "
