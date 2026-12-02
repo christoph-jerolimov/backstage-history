@@ -1278,7 +1278,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@backstage/backend-defaults@npm:^0.19.0":
+"@backstage/backend-defaults@npm:^0.19.0, @backstage/backend-defaults@npm:^0.19.1":
   version: 0.19.1
   resolution: "@backstage/backend-defaults@npm:0.19.1"
   dependencies:
@@ -2459,7 +2459,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@backstage/plugin-api-docs@npm:^0.14.7":
+"@backstage/plugin-api-docs@npm:^0.14.9":
   version: 0.14.9
   resolution: "@backstage/plugin-api-docs@npm:0.14.9"
   dependencies:
@@ -2655,7 +2655,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@backstage/plugin-auth-backend@npm:^0.31.0":
+"@backstage/plugin-auth-backend@npm:^0.31.1":
   version: 0.31.1
   resolution: "@backstage/plugin-auth-backend@npm:0.31.1"
   dependencies:
@@ -2776,7 +2776,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@backstage/plugin-catalog-backend@npm:^4.0.3":
+"@backstage/plugin-catalog-backend@npm:^4.0.3, @backstage/plugin-catalog-backend@npm:^4.0.6":
   version: 4.0.6
   resolution: "@backstage/plugin-catalog-backend@npm:4.0.6"
   dependencies:
@@ -3104,7 +3104,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@backstage/plugin-kubernetes-backend@npm:^0.21.13":
+"@backstage/plugin-kubernetes-backend@npm:^0.21.15":
   version: 0.21.15
   resolution: "@backstage/plugin-kubernetes-backend@npm:0.21.15"
   dependencies:
@@ -3463,7 +3463,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@backstage/plugin-scaffolder-backend-module-github@npm:^0.10.2":
+"@backstage/plugin-scaffolder-backend-module-github@npm:^0.10.4":
   version: 0.10.4
   resolution: "@backstage/plugin-scaffolder-backend-module-github@npm:0.10.4"
   dependencies:
@@ -3500,7 +3500,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@backstage/plugin-scaffolder-backend@npm:^4.3.0":
+"@backstage/plugin-scaffolder-backend@npm:^4.3.0, @backstage/plugin-scaffolder-backend@npm:^4.3.1":
   version: 4.3.1
   resolution: "@backstage/plugin-scaffolder-backend@npm:4.3.1"
   dependencies:
@@ -13169,7 +13169,7 @@ __metadata:
     "@backstage/frontend-plugin-api": "npm:^1.0.0"
     "@backstage/frontend-test-utils": "npm:^1.0.0"
     "@backstage/integration-react": "npm:^1.3.0"
-    "@backstage/plugin-api-docs": "npm:^0.14.7"
+    "@backstage/plugin-api-docs": "npm:^0.14.9"
     "@backstage/plugin-app-module-user-settings": "npm:^0.1.4"
     "@backstage/plugin-app-react": "npm:^0.3.0"
     "@backstage/plugin-app-visualizer": "npm:^0.2.10"
@@ -13798,18 +13798,18 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "backend@workspace:packages/backend"
   dependencies:
-    "@backstage/backend-defaults": "npm:^0.19.0"
+    "@backstage/backend-defaults": "npm:^0.19.1"
     "@backstage/cli": "npm:^0.36.8"
     "@backstage/config": "npm:^1.3.11"
     "@backstage/plugin-app-backend": "npm:^0.5.20"
-    "@backstage/plugin-auth-backend": "npm:^0.31.0"
+    "@backstage/plugin-auth-backend": "npm:^0.31.1"
     "@backstage/plugin-auth-backend-module-github-provider": "npm:^0.5.9"
     "@backstage/plugin-auth-backend-module-guest-provider": "npm:^0.2.25"
     "@backstage/plugin-auth-node": "npm:^0.7.8"
-    "@backstage/plugin-catalog-backend": "npm:^4.0.3"
+    "@backstage/plugin-catalog-backend": "npm:^4.0.6"
     "@backstage/plugin-catalog-backend-module-logs": "npm:^0.1.28"
     "@backstage/plugin-catalog-backend-module-scaffolder-entity-model": "npm:^0.2.26"
-    "@backstage/plugin-kubernetes-backend": "npm:^0.21.13"
+    "@backstage/plugin-kubernetes-backend": "npm:^0.21.15"
     "@backstage/plugin-mcp-actions-backend": "npm:^0.2.4"
     "@backstage/plugin-notifications-backend": "npm:^0.6.11"
     "@backstage/plugin-permission-backend": "npm:^0.7.18"
@@ -13817,8 +13817,8 @@ __metadata:
     "@backstage/plugin-permission-common": "npm:^0.9.13"
     "@backstage/plugin-permission-node": "npm:^0.11.6"
     "@backstage/plugin-proxy-backend": "npm:^0.6.20"
-    "@backstage/plugin-scaffolder-backend": "npm:^4.3.0"
-    "@backstage/plugin-scaffolder-backend-module-github": "npm:^0.10.2"
+    "@backstage/plugin-scaffolder-backend": "npm:^4.3.1"
+    "@backstage/plugin-scaffolder-backend-module-github": "npm:^0.10.4"
     "@backstage/plugin-scaffolder-backend-module-notifications": "npm:^0.1.28"
     "@backstage/plugin-search-backend": "npm:^2.1.9"
     "@backstage/plugin-search-backend-module-catalog": "npm:^0.3.21"
@@ -28765,9 +28765,9 @@ __metadata:
   linkType: hard
 
 "source-map-js@npm:^1.2.1, source-map-js@npm:^1.2.4":
-  version: 1.2.4
-  resolution: "source-map-js@npm:1.2.4"
-  checksum: 10c0/b0fb346b142e89a19fa3299a259d8c0dc66626321634c30df260b2e8a1d4c1e219a6a28e8d10617cc54e7816d94eff5c4edd96e208172e93efc2c6fd75b111c6
+  version: 1.3.0
+  resolution: "source-map-js@npm:1.3.0"
+  checksum: 10c0/c74634dba914a96d6da21a7adb0a9830f5c42d23e9f63ab7d07d13c1668ea152544ae5ea84de0b111e8c7f1830beb6293587c5649c7e896cb06743b23aba4545
   languageName: node
   linkType: hard
 
