@@ -17,6 +17,11 @@ on:
 
 permissions:
   contents: write
+  # Needed to report the result as a commit status.
+  statuses: write
+
+env:
+  STATUS_CONTEXT: Regenerate Backstage app
 
 jobs:
   regenerate:
@@ -29,6 +34,20 @@ jobs:
           # (main). On pull_request, check out the PR branch so its own changes
           # to the workflow and patches are exercised.
           ref: ${{ github.head_ref }}
+
+      - name: Report pending commit status
+        # Fork PRs get a read-only token; never fail the run over a status.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA=$(git rev-parse HEAD)
+          echo "STATUS_SHA=$SHA" >> "$GITHUB_ENV"
+          gh api "repos/${{ github.repository }}/statuses/$SHA" \
+            -f state=pending \
+            -f context="$STATUS_CONTEXT" \
+            -f description="Regeneration in progress" \
+            -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -179,6 +198,8 @@ jobs:
           else
             git commit -m "Regenerate Backstage app $VERSION ($(date -u +%Y-%m-%d))"
             git push origin main
+            # Also report the result on the newly pushed commit.
+            echo "PUSHED_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           fi
 
       - name: Tag the Backstage release
@@ -191,3 +212,25 @@ jobs:
             git tag "$VERSION"
             git push origin "refs/tags/$VERSION"
           fi
+
+      - name: Report final commit status
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          case "$JOB_STATUS" in
+            success)   STATE=success; DESCRIPTION="Regeneration succeeded" ;;
+            failure)   STATE=failure; DESCRIPTION="Regeneration failed" ;;
+            *)         STATE=error;   DESCRIPTION="Regeneration $JOB_STATUS" ;;
+          esac
+          SHA=${STATUS_SHA:-$(git rev-parse HEAD)}
+          for sha in $(printf '%s\n' "$SHA" "$PUSHED_SHA" | sort -u); do
+            echo "Setting $STATE status on $sha"
+            gh api "repos/${{ github.repository }}/statuses/$sha" \
+              -f state="$STATE" \
+              -f context="$STATUS_CONTEXT" \
+              -f description="$DESCRIPTION" \
+              -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          done
