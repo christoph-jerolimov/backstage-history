@@ -30,10 +30,12 @@ permissions:
   actions: write
 
 env:
-  STATUS_CONTEXT: Regenerate Backstage app
   # Backstage release line (main or next). Only manual runs can choose; every
   # other trigger regenerates the main release line on the main branch.
   RELEASE: ${{ inputs.release || 'main' }}
+  # One status per release line, so a main and a next run on the same commit
+  # (after main was force pushed to next) don't overwrite each other.
+  STATUS_CONTEXT: Regenerate Backstage app (${{ inputs.release || 'main' }})
 
 jobs:
   regenerate:
@@ -59,7 +61,7 @@ jobs:
           gh api "repos/${{ github.repository }}/statuses/$SHA" \
             -f state=pending \
             -f context="$STATUS_CONTEXT" \
-            -f description="Regeneration in progress" \
+            -f description="Regenerating the $RELEASE release line" \
             -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
       - name: Setup Node
@@ -260,9 +262,9 @@ jobs:
           JOB_STATUS: ${{ job.status }}
         run: |
           case "$JOB_STATUS" in
-            success)   STATE=success; DESCRIPTION="Regeneration succeeded" ;;
-            failure)   STATE=failure; DESCRIPTION="Regeneration failed" ;;
-            *)         STATE=error;   DESCRIPTION="Regeneration $JOB_STATUS" ;;
+            success)   STATE=success; DESCRIPTION="Regenerating the $RELEASE release line succeeded" ;;
+            failure)   STATE=failure; DESCRIPTION="Regenerating the $RELEASE release line failed" ;;
+            *)         STATE=error;   DESCRIPTION="Regenerating the $RELEASE release line: $JOB_STATUS" ;;
           esac
           SHA=${STATUS_SHA:-$(git rev-parse HEAD)}
           for sha in $(printf '%s\n' "$SHA" "$PUSHED_SHA" | sort -u); do
