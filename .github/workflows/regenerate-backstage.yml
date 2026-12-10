@@ -80,6 +80,8 @@ jobs:
       - name: Apply Backstage app patches
         run: |
           for patch in .patches/app-*.patch; do
+            # Skip the unexpanded glob when there are no app patches.
+            [ -e "$patch" ] || continue
             echo "Applying $patch"
             git apply "$patch"
           done
