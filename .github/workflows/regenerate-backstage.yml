@@ -7,6 +7,13 @@ on:
         description: 'Regenerate and verify only, without committing or tagging'
         type: boolean
         default: false
+      release:
+        description: 'Backstage release line to generate; the result is committed to the branch of the same name'
+        type: choice
+        options:
+          - main
+          - next
+        default: main
   schedule:
     # Every Wednesday at 03:00 UTC
     - cron: '0 3 * * 3'
@@ -22,6 +29,9 @@ permissions:
 
 env:
   STATUS_CONTEXT: Regenerate Backstage app
+  # Backstage release line (main or next). Only manual runs can choose; every
+  # other trigger regenerates the main release line on the main branch.
+  RELEASE: ${{ inputs.release || 'main' }}
 
 jobs:
   regenerate:
@@ -30,10 +40,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # Empty on push/schedule/dispatch -> defaults to the triggering ref
-          # (main). On pull_request, check out the PR branch so its own changes
-          # to the workflow and patches are exercised.
-          ref: ${{ github.head_ref }}
+          # On pull_request, check out the PR branch so its own changes to the
+          # workflow and patches are exercised. On manual runs, check out the
+          # branch of the chosen release. Empty on push/schedule -> defaults to
+          # the triggering ref (main).
+          ref: ${{ github.head_ref || (github.event_name == 'workflow_dispatch' && inputs.release) || '' }}
 
       - name: Report pending commit status
         # Fork PRs get a read-only token; never fail the run over a status.
@@ -60,7 +71,7 @@ jobs:
 
       - name: Generate a new Backstage app
         run: |
-          BACKSTAGE_APP_NAME=backstage npx -y @backstage/create-app@latest --path . --skip-install
+          BACKSTAGE_APP_NAME=backstage npx -y "@backstage/create-app@$([ "$RELEASE" = next ] && echo next || echo latest)" --path . --skip-install
 
       - name: Apply Backstage app patches
         run: |
@@ -83,7 +94,7 @@ jobs:
           # because create-app needs to write the lockfile (YN0028).
           YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
         run: |
-          yarn backstage-cli versions:bump
+          yarn backstage-cli versions:bump --release "$RELEASE"
 
       - name: Verify available plugin types
         run: |
@@ -165,7 +176,7 @@ jobs:
           # because create-app needs to write the lockfile (YN0028).
           YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
         run: |
-          yarn backstage-cli versions:bump
+          yarn backstage-cli versions:bump --release "$RELEASE"
 
       - name: Build all packages
         run: |
@@ -197,7 +208,7 @@ jobs:
             echo "No changes to commit."
           else
             git commit -m "Regenerate Backstage app $VERSION ($(date -u +%Y-%m-%d))"
-            git push origin main
+            git push origin "HEAD:refs/heads/$RELEASE"
             # Also report the result on the newly pushed commit.
             echo "PUSHED_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           fi
@@ -214,7 +225,8 @@ jobs:
           fi
 
       - name: Force push main to next on a major or minor version change
-        if: env.PUSHED_SHA != '' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dryRun))
+        # Only for the main release line: a next run already pushed to next.
+        if: env.RELEASE == 'main' && env.PUSHED_SHA != '' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dryRun))
         run: |
           minor() {
             node -e "
