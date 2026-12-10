@@ -1,5 +1,4 @@
 import { Config } from '@backstage/config';
-import { serializeError, stringifyError } from '@backstage/errors';
 import {
   DeferredEntity,
   EntityProvider,
@@ -88,8 +87,7 @@ export class ProviderExampleProvider implements EntityProvider {
             entities,
           });
         } catch (error) {
-          const err = error instanceof Error ? error : new Error(stringifyError(error));
-          logger.error(`Refresh failed: ${stringifyError(error)}`, serializeError(err));
+          logger.error(`Refresh failed`, error);
         }
       },
     });
