@@ -26,6 +26,8 @@ permissions:
   contents: write
   # Needed to report the result as a commit status.
   statuses: write
+  # Needed to start a next run after main was force pushed to next.
+  actions: write
 
 env:
   STATUS_CONTEXT: Regenerate Backstage app
@@ -227,6 +229,8 @@ jobs:
       - name: Force push main to next on a major or minor version change
         # Only for the main release line: a next run already pushed to next.
         if: env.RELEASE == 'main' && env.PUSHED_SHA != '' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dryRun))
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           minor() {
             node -e "
@@ -241,6 +245,11 @@ jobs:
           else
             echo "Backstage version changed from ${OLD:-none} to $NEW, force pushing main to next."
             git push --force origin "HEAD:refs/heads/next"
+
+            # Pushes made with the workflow token don't start workflows, but a
+            # workflow_dispatch does: regenerate next on top of the new main.
+            echo "Starting this workflow for the next release line."
+            gh workflow run regenerate-backstage.yml --repo "${{ github.repository }}" --ref main -f release=next -f dryRun=false
           fi
 
       - name: Report final commit status
