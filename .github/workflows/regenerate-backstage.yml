@@ -58,11 +58,21 @@ jobs:
         run: |
           SHA=$(git rev-parse HEAD)
           echo "STATUS_SHA=$SHA" >> "$GITHUB_ENV"
-          gh api "repos/${{ github.repository }}/statuses/$SHA" \
-            -f state=pending \
-            -f context="$STATUS_CONTEXT" \
-            -f description="Regenerating the $RELEASE release line" \
-            -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          # A next run also reports on the latest main commit, so main shows
+          # whether the next release line regenerates as well.
+          MAIN_SHA=""
+          if [ "$RELEASE" = next ]; then
+            MAIN_SHA=$(git ls-remote origin refs/heads/main | cut -f1)
+            echo "MAIN_SHA=$MAIN_SHA" >> "$GITHUB_ENV"
+          fi
+          for sha in $(printf '%s\n' "$SHA" "$MAIN_SHA" | sort -u); do
+            echo "Setting pending status on $sha"
+            gh api "repos/${{ github.repository }}/statuses/$sha" \
+              -f state=pending \
+              -f context="$STATUS_CONTEXT" \
+              -f description="Regenerating the $RELEASE release line" \
+              -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          done
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -267,7 +277,7 @@ jobs:
             *)         STATE=error;   DESCRIPTION="Regenerating the $RELEASE release line: $JOB_STATUS" ;;
           esac
           SHA=${STATUS_SHA:-$(git rev-parse HEAD)}
-          for sha in $(printf '%s\n' "$SHA" "$PUSHED_SHA" | sort -u); do
+          for sha in $(printf '%s\n' "$SHA" "$PUSHED_SHA" "$MAIN_SHA" | sort -u); do
             echo "Setting $STATE status on $sha"
             gh api "repos/${{ github.repository }}/statuses/$sha" \
               -f state="$STATE" \
