@@ -26,14 +26,14 @@
     "postpack": "backstage-cli package postpack"
   },
   "dependencies": {
-    "@backstage/backend-plugin-api": "^1.12.0",
+    "@backstage/backend-plugin-api": "^1.12.1-next.2",
     "@backstage/plugin-permission-common": "^0.9.13",
-    "@backstage/plugin-permission-node": "^0.11.6"
+    "@backstage/plugin-permission-node": "^0.11.7-next.0"
   },
   "devDependencies": {
-    "@backstage/backend-test-utils": "^1.12.0",
-    "@backstage/cli": "^0.36.8",
-    "@backstage/plugin-permission-backend": "^0.7.18"
+    "@backstage/backend-test-utils": "^1.13.0-next.2",
+    "@backstage/cli": "^0.37.0-next.1",
+    "@backstage/plugin-permission-backend": "^0.7.19-next.1"
   },
   "files": [
     "dist"
