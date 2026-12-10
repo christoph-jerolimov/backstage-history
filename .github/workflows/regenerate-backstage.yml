@@ -213,6 +213,24 @@ jobs:
             git push origin "refs/tags/$VERSION"
           fi
 
+      - name: Force push main to next on a major or minor version change
+        if: env.PUSHED_SHA != '' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dryRun))
+        run: |
+          minor() {
+            node -e "
+              const [major, minor] = JSON.parse(require('fs').readFileSync(0, 'utf8')).version.split('.');
+              console.log(major + '.' + minor);
+            "
+          }
+          OLD=$(git show HEAD~1:backstage.json 2>/dev/null | minor 2>/dev/null || true)
+          NEW=$(git show HEAD:backstage.json | minor)
+          if [ "$OLD" = "$NEW" ]; then
+            echo "Backstage version stayed at $NEW.x, not updating next."
+          else
+            echo "Backstage version changed from ${OLD:-none} to $NEW, force pushing main to next."
+            git push --force origin "HEAD:refs/heads/next"
+          fi
+
       - name: Report final commit status
         if: always()
         continue-on-error: true
