@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # Only cancel superseded pull request runs, every push to main is verified.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Type check, lint, prettier, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Enable Corepack
+        # Provides the yarn version pinned in package.json (packageManager).
+        run: corepack enable
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      # The checks below are independent of each other: each one still runs
+      # when an earlier one failed, so a single run reports all problems.
+      - name: Type check
+        id: tsc
+        run: yarn tsc
+
+      - name: Lint
+        if: ${{ !cancelled() && steps.tsc.conclusion != 'skipped' }}
+        run: yarn lint:all
+
+      - name: Prettier check
+        if: ${{ !cancelled() && steps.tsc.conclusion != 'skipped' }}
+        run: yarn prettier:check
+
+      - name: Test
+        if: ${{ !cancelled() && steps.tsc.conclusion != 'skipped' }}
+        run: yarn test:all
+
+      - name: Build all packages
+        # Building needs the type declarations emitted by the type check.
+        if: ${{ !cancelled() && steps.tsc.conclusion == 'success' }}
+        run: yarn build:all
+
+  e2e:
+    name: Playwright e2e tests
+    runs-on: ubuntu-latest
+    env:
+      # The backend serves the built app (app-backend plugin), so the app runs
+      # on the backend URL, the one playwright.config.ts uses when CI is set.
+      APP_CONFIG_app_baseUrl: http://localhost:7007
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Install Playwright browser
+        run: yarn playwright install --with-deps chromium
+
+      - name: Build the app
+        run: yarn workspace app build
+
+      - name: Start the backend
+        # playwright.config.ts doesn't start a server when CI is set.
+        run: |
+          yarn start backend > backend.log 2>&1 &
+          echo "Waiting for http://localhost:7007 ..."
+          timeout 180 bash -c 'until curl -sf -o /dev/null http://localhost:7007/; do sleep 2; done'
+
+      - name: Run e2e tests
+        run: yarn test:e2e
+
+      - name: Show backend log
+        if: ${{ failure() }}
+        run: cat backend.log
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-report
+          path: e2e-test-report/
+          if-no-files-found: ignore
+          retention-days: 14
