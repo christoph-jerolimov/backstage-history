@@ -19,8 +19,7 @@ export class ExamplePolicy implements PermissionPolicy {
     // Resolve the user's ownership claims for use in policy decisions.
     // See https://backstage.io/docs/permissions/writing-a-policy
     const _ownershipEntityRefs = user
-      ? (await this.userInfo.getUserInfo(user.credentials))
-          .ownershipEntityRefs
+      ? (await this.userInfo.getUserInfo(user.credentials)).ownershipEntityRefs
       : [];
 
     // TODO: Remove the underscore prefixes from _request and

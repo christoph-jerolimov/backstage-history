@@ -1,6 +1,9 @@
 import { LoggerService } from '@backstage/backend-plugin-api';
 import { Config } from '@backstage/config';
-import { DocumentCollatorFactory, IndexableDocument } from '@backstage/plugin-search-common';
+import {
+  DocumentCollatorFactory,
+  IndexableDocument,
+} from '@backstage/plugin-search-common';
 // Uncomment if your data source requires permission-based visibility filtering:
 // import { Permission } from '@backstage/plugin-permission-common';
 import { Readable } from 'node:stream';
