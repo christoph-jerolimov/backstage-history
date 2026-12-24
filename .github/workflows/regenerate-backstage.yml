@@ -176,6 +176,16 @@ jobs:
             git apply "$patch"
           done
 
+      - name: Add dependencies missing in the templates
+        env:
+          YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
+        run: |
+          # The catalog-provider-module template imports @backstage/config
+          # without declaring it, and the error-type patch above adds an
+          # import of @backstage/errors. Both fail the lint rule
+          # @backstage/no-undeclared-imports otherwise.
+          yarn workspace @internal/backstage-plugin-catalog-backend-module-provider-example add @backstage/config @backstage/errors
+
       - name: Install dependencies, again
         env:
           # Yarn defaults to immutable installs when CI is set, which fails

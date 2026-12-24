@@ -5524,6 +5524,8 @@ __metadata:
     "@backstage/backend-plugin-api": "npm:^1.12.1"
     "@backstage/backend-test-utils": "npm:^1.13.0"
     "@backstage/cli": "npm:^0.37.0"
+    "@backstage/config": "npm:^1.3.12"
+    "@backstage/errors": "npm:^1.4.1"
     "@backstage/plugin-catalog-backend": "npm:^4.1.0"
     "@backstage/plugin-catalog-node": "npm:^4.0.0"
   languageName: unknown
