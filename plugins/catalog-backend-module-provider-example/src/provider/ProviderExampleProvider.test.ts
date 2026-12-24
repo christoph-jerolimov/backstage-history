@@ -15,4 +15,4 @@ describe('ProviderExampleProvider', () => {
 
     expect(entities).toEqual([]);
   });
-})
+});

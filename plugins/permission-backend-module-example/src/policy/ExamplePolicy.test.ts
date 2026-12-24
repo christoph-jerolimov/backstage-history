@@ -21,7 +21,10 @@ describe('ExamplePolicy', () => {
     const policy = new ExamplePolicy(mockServices.userInfo());
     const user = {
       credentials: mockCredentials.user(),
-      info: { userEntityRef: 'user:default/guest', ownershipEntityRefs: ['user:default/guest'] },
+      info: {
+        userEntityRef: 'user:default/guest',
+        ownershipEntityRefs: ['user:default/guest'],
+      },
     };
 
     const decision = await policy.handle({ permission }, user);

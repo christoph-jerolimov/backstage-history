@@ -12,13 +12,13 @@ const DEFAULT_SCHEDULE: SchedulerServiceTaskScheduleDefinition = {
   timeout: {
     minutes: 3,
   },
-}
+};
 
 export type ProviderExampleProviderProviderConfig = {
   id: string;
   target: string;
   schedule: SchedulerServiceTaskScheduleDefinition;
-}
+};
 
 /**
  * Parses all configured providers.
@@ -37,7 +37,7 @@ export function readProviderConfigs(
     return [];
   }
 
-  if ((providersConfig).has('target')) {
+  if (providersConfig.has('target')) {
     // simple/single config variant
     return [readProviderConfig(DEFAULT_PROVIDER_ID, providersConfig)];
   }
@@ -61,7 +61,6 @@ export function readProviderConfig(
   id: string,
   config: Config,
 ): ProviderExampleProviderProviderConfig {
-
   const target = config.getString('target');
 
   const schedule = config.has('schedule')
